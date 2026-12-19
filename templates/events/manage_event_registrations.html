@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% block title %}Attendees: {{ event.title }}{% endblock %}
+{% block content %}
+<div class="container py-4 py-lg-5">
+  <nav aria-label="Breadcrumb">
+    <ol class="breadcrumb small">
+      <li class="breadcrumb-item"><a href="{% url 'events:manage_dashboard' %}">Organizer</a></li>
+      <li class="breadcrumb-item"><a href="{% url 'events:manage_event_list' %}">Events</a></li>
+      <li class="breadcrumb-item active" aria-current="page">Attendees</li>
+    </ol>
+  </nav>
+
+  <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-4">
+    <div>
+      <h1 class="h2 fw-bold mb-1">{{ event.title }}</h1>
+      <p class="text-muted mb-0">{{ event.starts_at|date:"l, d F Y, g:i A" }}, {{ event.venue_name }}, {{ event.club_obj.name }}</p>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+      <a class="btn btn-outline-primary" href="{% url 'events:manage_event_edit' event.slug %}">Edit event</a>
+      <a class="btn btn-outline-secondary" href="{% url 'events:event_detail' event.slug %}">Preview page</a>
+    </div>
+  </div>
+
+  <div class="row row-cols-2 row-cols-lg-4 g-3 mb-3">
+    <div class="col"><div class="stat-card"><span class="stat-label">Confirmed</span><span class="stat-number">{{ counts.confirmed }} <small class="fs-6 text-muted fw-normal">/ {{ event.capacity }}</small></span></div></div>
+    <div class="col"><div class="stat-card"><span class="stat-label">Waitlisted</span><span class="stat-number">{{ counts.waitlisted }}</span></div></div>
+    <div class="col"><div class="stat-card"><span class="stat-label">Attended</span><span class="stat-number">{{ counts.attended }}</span></div></div>
+    <div class="col"><div class="stat-card"><span class="stat-label">Cancelled</span><span class="stat-number">{{ counts.cancelled }}</span></div></div>
+  </div>
+
+  <div class="progress capacity-bar mb-4" role="progressbar" aria-label="Places confirmed"
+       aria-valuenow="{{ event.fill_percent }}" aria-valuemin="0" aria-valuemax="100">
+    <div class="progress-bar {% if event.is_full %}bg-danger{% else %}bg-success{% endif %}" style="width: {{ event.fill_percent }}%"></div>
+  </div>
+
+  <div class="card border-0 shadow-sm">
+    <div class="card-header bg-white border-0 pt-4 px-4">
+      <h2 class="h5 fw-bold mb-0">Registrations</h2>
+      <p class="small text-muted mb-0">Use the status menu to confirm, waitlist, cancel, mark attended or restore a registration. Cancelling a confirmed place promotes the earliest waitlisted student automatically.</p>
+    </div>
+    <div class="card-body px-4 pb-4">
+      {% if registrations %}
+        <div class="table-responsive">
+          <table class="table align-middle mb-0">
+            <thead>
+              <tr><th>Reference</th><th>Student</th><th>Status</th><th>Notes</th><th>Registered</th><th class="text-end">Update</th></tr>
+            </thead>
+            <tbody>
+            {% for reg in registrations %}
+              <tr>
+                <td><code>{{ reg.reference }}</code></td>
+                <td>
+                  <div class="fw-semibold">{{ reg.participant_obj.full_name }}</div>
+                  <div class="small text-muted">{{ reg.participant_obj.student_id }}, {{ reg.participant_obj.email }}</div>
+                  {% if reg.participant_obj.programme %}<div class="small text-muted">{{ reg.participant_obj.programme }}</div>{% endif %}
+                </td>
+                <td><span class="badge status-badge status-{{ reg.status }}">{{ reg.get_status_display }}</span></td>
+                <td class="small" style="max-width: 14rem;">{{ reg.notes|default:"No note" }}</td>
+                <td class="small">{{ reg.registered_at|date:"d M Y, g:i A" }}</td>
+                <td class="text-end">
+                  <form class="d-flex justify-content-end gap-1" method="post" action="{% url 'events:manage_registration_status' reg.reference %}">
+                    {% csrf_token %}
+                    <label class="visually-hidden" for="status-{{ reg.reference }}">Status for {{ reg.reference }}</label>
+                    <select class="form-select form-select-sm" id="status-{{ reg.reference }}" name="status" style="max-width: 8.5rem;">
+                      {% for value, label in status_choices %}
+                        <option value="{{ value }}" {% if reg.status == value %}selected{% endif %}>{{ label }}</option>
+                      {% endfor %}
+                    </select>
+                    <button class="btn btn-sm btn-primary" type="submit">Save</button>
+                  </form>
+                </td>
+              </tr>
+            {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <div class="alert alert-info mb-0">No students have registered for this event yet. Share the public event page to start receiving registrations.</div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

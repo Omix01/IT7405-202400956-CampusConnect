@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Organizer sign in{% endblock %}
+{% block content %}
+<div class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-md-6 col-lg-5">
+      <div class="card border-0 shadow-sm">
+        <div class="card-body p-4 p-lg-5">
+          <h1 class="h3 fw-bold mt-1 mb-1">Organizer sign in</h1>
+          <p class="small text-muted">Sign in with a staff account to publish events and manage registrations. Student registration does not need an account.</p>
+          {% if form.non_field_errors %}
+            <div class="alert alert-danger small" role="alert">
+              {% for error in form.non_field_errors %}<div>{{ error }}</div>{% endfor %}
+            </div>
+          {% endif %}
+          <form method="post" action="{% url 'login' %}">
+            {% csrf_token %}
+            <input type="hidden" name="next" value="{{ next }}">
+            <div class="mb-3">
+              <label class="form-label fw-semibold" for="{{ form.username.id_for_label }}">Username</label>
+              {{ form.username }}
+              {% for error in form.username.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+            </div>
+            <div class="mb-3">
+              <label class="form-label fw-semibold" for="{{ form.password.id_for_label }}">Password</label>
+              {{ form.password }}
+              {% for error in form.password.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+            </div>
+            <button class="btn btn-primary btn-lg w-100" type="submit">Sign in</button>
+          </form>
+          <hr class="my-4">
+          <div class="small text-muted">
+            <a class="link-brand" href="{% url 'events:home' %}">Back to CampusConnect</a>
+            <span class="mx-2">|</span>
+            <a class="link-brand" href="{% url 'admin:index' %}">Django admin</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

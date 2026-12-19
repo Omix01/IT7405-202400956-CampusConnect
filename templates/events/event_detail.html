@@ -1,0 +1,163 @@
+{% extends "base.html" %}
+{% block title %}{{ event.title }}{% endblock %}
+{% block content %}
+<div class="container py-4">
+  <nav aria-label="Breadcrumb">
+    <ol class="breadcrumb small">
+      <li class="breadcrumb-item"><a href="{% url 'events:home' %}">Home</a></li>
+      <li class="breadcrumb-item"><a href="{% url 'events:event_list' %}">Events</a></li>
+      <li class="breadcrumb-item active text-truncate" aria-current="page">{{ event.title }}</li>
+    </ol>
+  </nav>
+
+  {% if event.status == "draft" %}
+    <div class="alert alert-secondary"><strong>Draft preview.</strong> This event is not visible to students until it is published.</div>
+  {% elif event.status == "cancelled" %}
+    <div class="alert alert-danger"><strong>Event cancelled.</strong> This event is no longer taking registrations. Contact the club if you have questions.</div>
+  {% endif %}
+
+  <div class="row g-4">
+    <div class="col-lg-8">
+      <article class="card border-0 shadow-sm">
+        <div class="card-body p-4 p-lg-5">
+          <div class="d-flex flex-wrap gap-2 mb-3">
+            <span class="badge rounded-pill category-badge">{{ event.category }}</span>
+            {% if event.is_featured %}<span class="badge rounded-pill text-bg-warning">Featured</span>{% endif %}
+            {% if event.status == "cancelled" %}<span class="badge rounded-pill text-bg-danger">Cancelled</span>{% endif %}
+          </div>
+          <h1 class="display-6 fw-bold">{{ event.title }}</h1>
+          <p class="lead text-muted">{{ event.description|truncatewords:36 }}</p>
+
+          <div class="row g-3 my-4">
+            <div class="col-md-6">
+              <div class="info-tile h-100">
+                <div class="small text-muted">When</div>
+                <div class="fw-semibold mt-1">{{ event.starts_at|date:"l, d F Y" }}</div>
+                <div class="text-muted">{{ event.starts_at|date:"g:i A" }} – {{ event.ends_at|date:"g:i A" }} (Bahrain time)</div>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="info-tile h-100">
+                <div class="small text-muted">Where</div>
+                <div class="fw-semibold mt-1">{{ event.venue_name }}</div>
+                <div class="text-muted">
+                  {% if event.venue_room %}{{ event.venue_room }}{% if event.venue_building %}, {% endif %}{% endif %}
+                  {% if event.venue_building %}{{ event.venue_building }}{% endif %}
+                  {% if event.venue_address %}<br>{{ event.venue_address }}{% endif %}
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <h2 class="h5 fw-bold mt-4">About this event</h2>
+          <p>{{ event.description|linebreaks }}</p>
+
+          {% if event.tags %}
+            <div class="d-flex flex-wrap gap-1 mt-3">
+              {% for tag in event.tags %}<span class="badge tag-badge">#{{ tag }}</span>{% endfor %}
+            </div>
+          {% endif %}
+
+          <div class="row g-3 mt-4">
+            <div class="col-md-6">
+              <div class="info-tile h-100">
+                <div class="small text-muted">Hosted by</div>
+                <div class="fw-semibold mt-1">
+                  <a class="link-brand" href="{{ club.get_absolute_url }}">{{ club.name }}</a>
+                </div>
+                <div class="small text-muted">{{ club.category }}</div>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="info-tile h-100">
+                <div class="small text-muted">Fee</div>
+                <div class="fw-semibold mt-1">
+                  {% if event.fee > 0 %}BD {{ event.fee }}{% else %}Free{% endif %}
+                </div>
+                <div class="small text-muted">Places are limited to {{ event.capacity }}. Pay the club on arrival if a fee applies.</div>
+              </div>
+            </div>
+          </div>
+
+          <hr class="my-4">
+          <h2 class="h6 fw-bold">Places and waitlist</h2>
+          <div class="d-flex justify-content-between small mb-1">
+            <span>{{ confirmed_count }} of {{ event.capacity }} places confirmed</span>
+            <span>{{ waitlist_count }} on waitlist</span>
+          </div>
+          <div class="progress capacity-bar" role="progressbar" aria-label="Places confirmed"
+               aria-valuenow="{{ event.fill_percent }}" aria-valuemin="0" aria-valuemax="100">
+            <div class="progress-bar {% if event.is_full %}bg-danger{% else %}bg-success{% endif %}" style="width: {{ event.fill_percent }}%"></div>
+          </div>
+          <p class="small text-muted mt-2 mb-0">
+            If the event is full, new registrations join the waitlist in order. When a confirmed place is cancelled,
+            the earliest waitlisted student is promoted automatically.
+          </p>
+        </div>
+      </article>
+    </div>
+
+    <div class="col-lg-4">
+      <div class="card border-0 shadow-sm registration-card">
+        <div class="card-body p-4">
+          {% if event.status == "cancelled" %}
+            <h2 class="h4 fw-bold">Registration closed</h2>
+            <p class="text-muted">This event has been cancelled.</p>
+            <a class="btn btn-outline-secondary w-100" href="{% url 'events:event_list' %}">Find another event</a>
+          {% elif is_past %}
+            <h2 class="h4 fw-bold">Event finished</h2>
+            <p class="text-muted">This event has already taken place, so registration is closed.</p>
+            <a class="btn btn-outline-secondary w-100" href="{% url 'events:event_list' %}">See upcoming events</a>
+          {% else %}
+            <h2 class="h4 fw-bold">{% if event.is_full %}Join the waitlist{% else %}Register for this event{% endif %}</h2>
+            <p class="small text-muted">
+              {% if event.is_full %}
+                All {{ event.capacity }} places are currently confirmed. Register to join the waitlist and we will
+                promote you automatically if a place opens.
+              {% else %}
+                Enter your details once. Your reference number lets you view or cancel this registration later.
+              {% endif %}
+            </p>
+
+            {% if form %}
+              {% if event.is_full %}<div class="alert alert-warning small">This event is full. New registrations go on the waitlist.</div>{% endif %}
+              {% if form.non_field_errors %}
+                <div class="alert alert-danger small" role="alert">
+                  {% for error in form.non_field_errors %}<div>{{ error }}</div>{% endfor %}
+                </div>
+              {% endif %}
+              <form method="post" action="{{ request.path }}" novalidate>
+                {% csrf_token %}
+                {% for field in form %}
+                  <div class="mb-3">
+                    <label class="form-label fw-semibold small" for="{{ field.id_for_label }}">
+                      {{ field.label }}{% if field.field.required %} <span class="text-danger" aria-hidden="true">*</span>{% endif %}
+                    </label>
+                    {{ field }}
+                    {% if field.help_text %}<div class="form-text">{{ field.help_text }}</div>{% endif %}
+                    {% for error in field.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+                  </div>
+                {% endfor %}
+                <button class="btn btn-primary btn-lg w-100" type="submit">
+                  {% if event.is_full %}Join waitlist{% else %}Confirm registration{% endif %}
+                </button>
+              </form>
+            {% endif %}
+            <hr>
+            <p class="small mb-0 text-center">
+              Already registered? <a class="link-brand" href="{% url 'events:my_registrations' %}">Find my registrations</a>
+            </p>
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="card border-0 bg-light mt-3">
+        <div class="card-body small text-muted">
+          <strong class="text-dark">Need to cancel?</strong> Look up your registration with your student ID.
+          Cancelling a confirmed place opens it for the first waitlisted student.
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

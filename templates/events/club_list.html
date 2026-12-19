@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Clubs{% endblock %}
+{% block content %}
+<div class="container py-4 py-lg-5">
+  <h1 class="h1 fw-bold mb-2">Clubs on campus</h1>
+  <p class="text-muted mb-4">Meet the societies running events through CampusConnect. Open a club to see its upcoming schedule.</p>
+  <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+    {% for club in clubs %}
+      <div class="col">
+        <article class="card border-0 shadow-sm h-100">
+          <div class="card-body p-4 d-flex flex-column">
+            <span class="badge rounded-pill category-badge align-self-start mb-2">{{ club.category }}</span>
+            <h2 class="h5 fw-bold"><a class="event-title-link" href="{{ club.get_absolute_url }}">{{ club.name }}</a></h2>
+            <p class="small text-muted flex-grow-1">{{ club.description|truncatewords:26 }}</p>
+            <div class="small text-muted mb-3">
+              <div>Founded {{ club.founded_on|date:"d M Y" }}</div>
+              <div>{{ club.upcoming_count }} upcoming event{{ club.upcoming_count|pluralize }}</div>
+            </div>
+            <a class="btn btn-sm btn-outline-primary" href="{{ club.get_absolute_url }}">View club &amp; events</a>
+          </div>
+        </article>
+      </div>
+    {% empty %}
+      <div class="col-12"><div class="alert alert-info">No student clubs have been added yet.</div></div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

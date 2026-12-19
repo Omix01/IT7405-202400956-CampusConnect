@@ -1,0 +1,13 @@
+# Local development files - never commit
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.sqlite3
+.env
+staticfiles/
+.env.local
+*.log
+
+# Local evidence / exports that can be regenerated
+database/evidence_output.json

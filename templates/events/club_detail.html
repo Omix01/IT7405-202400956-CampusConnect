@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}{{ club.name }}{% endblock %}
+{% block content %}
+<div class="container py-4 py-lg-5">
+  <nav aria-label="Breadcrumb">
+    <ol class="breadcrumb small">
+      <li class="breadcrumb-item"><a href="{% url 'events:home' %}">Home</a></li>
+      <li class="breadcrumb-item"><a href="{% url 'events:club_list' %}">Clubs</a></li>
+      <li class="breadcrumb-item active" aria-current="page">{{ club.name }}</li>
+    </ol>
+  </nav>
+  <div class="card border-0 shadow-sm mb-4">
+    <div class="card-body p-4 p-lg-5">
+      <div class="d-flex flex-wrap gap-2 mb-2">
+        <span class="badge rounded-pill category-badge">{{ club.category }}</span>
+        {% if club.is_active %}<span class="badge rounded-pill text-bg-success">Active club</span>{% endif %}
+      </div>
+      <h1 class="display-6 fw-bold">{{ club.name }}</h1>
+      <p class="lead text-muted mb-3">{{ club.description }}</p>
+      <div class="small text-muted">
+        Contact: <a class="link-brand" href="mailto:{{ club.email }}">{{ club.email }}</a>
+        <span class="ms-2">Founded {{ club.founded_on|date:"d F Y" }}</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="d-flex justify-content-between align-items-end mb-3">
+    <h2 class="h3 fw-bold mb-0">Upcoming events</h2>
+    <a class="link-brand" href="{% url 'events:event_list' %}?club={{ club.slug }}">Filter events by this club</a>
+  </div>
+  {% if events %}
+    <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4 mb-5">
+      {% for event in events %}
+        {% include "events/_event_card.html" %}
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="alert alert-info mb-5">No upcoming events are scheduled for {{ club.name }} yet. Check back soon.</div>
+  {% endif %}
+
+  {% if past_events %}
+    <h2 class="h4 fw-bold mb-3">Recently held</h2>
+    <div class="list-group shadow-sm mb-4">
+      {% for event in past_events %}
+        <div class="list-group-item d-flex flex-wrap justify-content-between gap-2 py-3">
+          <div>
+            <div class="fw-semibold">{{ event.title }}</div>
+            <div class="small text-muted">{{ event.starts_at|date:"d M Y, g:i A" }}, {{ event.venue_name }}</div>
+          </div>
+          <span class="badge rounded-pill category-badge align-self-center">{{ event.category }}</span>
+        </div>
+      {% endfor %}
+    </div>
+  {% endif %}
+</div>
+{% endblock %}
