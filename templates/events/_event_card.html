@@ -1,0 +1,42 @@
+<div class="col">
+  <article class="card event-card h-100 border-0 shadow-sm">
+    <div class="card-body d-flex flex-column p-4">
+      <div class="d-flex flex-wrap gap-2 mb-2">
+        <span class="badge rounded-pill category-badge">{{ event.category }}</span>
+        {% if event.is_featured %}<span class="badge rounded-pill text-bg-warning">Featured</span>{% endif %}
+        {% if event.is_full %}<span class="badge rounded-pill text-bg-danger">Waitlist</span>{% endif %}
+      </div>
+      <div class="eyebrow">{{ event.starts_at|date:"D d M Y, g:i A" }}</div>
+      <h3 class="h5 card-title mt-1 mb-2">
+        <a class="event-title-link" href="{{ event.get_absolute_url }}">{{ event.title }}</a>
+      </h3>
+      <p class="small text-muted mb-2">
+        {{ event.club_obj.name }}
+        <span aria-hidden="true">·</span>
+        {{ event.venue_name }}{% if event.venue_room %}, {{ event.venue_room }}{% endif %}
+      </p>
+      <p class="card-text small flex-grow-1">{{ event.description|truncatewords:24 }}</p>
+      {% if event.tags %}
+        <div class="d-flex flex-wrap gap-1 mb-3">
+          {% for tag in event.tags %}<span class="badge tag-badge">#{{ tag }}</span>{% endfor %}
+        </div>
+      {% endif %}
+      <div class="mt-auto">
+        <div class="d-flex justify-content-between small mb-1">
+          <span class="fw-semibold">{{ event.confirmed_count }} / {{ event.capacity }} confirmed</span>
+          {% if event.is_full %}
+            <span class="text-danger fw-semibold">Waitlist open</span>
+          {% else %}
+            <span class="text-success fw-semibold">{{ event.spots_left }} place{{ event.spots_left|pluralize }} left</span>
+          {% endif %}
+        </div>
+        <div class="progress capacity-bar mb-3" role="progressbar" aria-label="Places filled"
+             aria-valuenow="{{ event.fill_percent }}" aria-valuemin="0" aria-valuemax="100">
+          <div class="progress-bar {% if event.is_full %}bg-danger{% else %}bg-success{% endif %}"
+               style="width: {{ event.fill_percent }}%"></div>
+        </div>
+        <a class="btn btn-sm btn-primary w-100" href="{{ event.get_absolute_url }}">View details &amp; register</a>
+      </div>
+    </div>
+  </article>
+</div>

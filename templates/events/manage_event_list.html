@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}Manage events{% endblock %}
+{% block content %}
+<div class="container py-4 py-lg-5">
+  <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-4">
+    <div>
+      <span class="eyebrow">Organizer</span>
+      <h1 class="h1 fw-bold mb-1">All events</h1>
+      <p class="text-muted mb-0">Create, edit, publish, cancel or delete events. Drafts and cancelled events are hidden from students.</p>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+      <a class="btn btn-primary" href="{% url 'events:manage_event_create' %}">+ New event</a>
+      <a class="btn btn-outline-secondary" href="{% url 'events:manage_dashboard' %}">Dashboard</a>
+    </div>
+  </div>
+
+  <div class="card border-0 shadow-sm">
+    <div class="table-responsive">
+      <table class="table align-middle mb-0">
+        <thead>
+          <tr>
+            <th class="ps-4">Event</th>
+            <th>Club / category</th>
+            <th>Starts</th>
+            <th>Status</th>
+            <th>Places</th>
+            <th class="text-end pe-4">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+        {% for event in events %}
+          <tr>
+            <td class="ps-4">
+              <div class="fw-semibold">{{ event.title }}</div>
+              <div class="small text-muted">{{ event.starts_at|date:"d M Y, g:i A" }}{% if event.is_featured %} · <span class="text-warning fw-semibold">Featured</span>{% endif %}</div>
+            </td>
+            <td class="small">{{ event.club_obj.name }}<br><span class="text-muted">{{ event.category }}</span></td>
+            <td class="small">{{ event.starts_at|date:"d M Y" }}<br>{{ event.ends_at|date:"g:i A" }}</td>
+            <td>
+              <span class="badge status-badge status-{{ event.status }}">{{ event.get_status_display }}</span>
+            </td>
+            <td class="small text-nowrap">
+              {{ event.confirmed_count }} / {{ event.capacity }} confirmed
+              {% if event.waitlisted_count %}<div class="text-warning">{{ event.waitlisted_count }} waitlisted</div>{% endif %}
+            </td>
+            <td class="text-end pe-4 text-nowrap">
+              <a class="btn btn-sm btn-outline-primary" href="{% url 'events:manage_event_edit' event.slug %}">Edit</a>
+              <a class="btn btn-sm btn-outline-secondary" href="{% url 'events:manage_event_registrations' event.slug %}">Attendees</a>
+              <form class="d-inline" method="post" action="{% url 'events:manage_event_delete' event.slug %}"
+                    onsubmit="return confirm('Delete event &quot;{{ event.title|escapejs }}&quot; and all of its registrations? This cannot be undone.');">
+                {% csrf_token %}
+                <button class="btn btn-sm btn-outline-danger" type="submit">Delete</button>
+              </form>
+            </td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="6" class="text-center py-5 text-muted">No events yet. Use “New event” to create the first one.</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

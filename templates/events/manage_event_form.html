@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block title %}{{ mode }} event{% endblock %}
+{% block content %}
+<div class="container py-4 py-lg-5">
+  <nav aria-label="Breadcrumb">
+    <ol class="breadcrumb small">
+      <li class="breadcrumb-item"><a href="{% url 'events:manage_dashboard' %}">Organizer</a></li>
+      <li class="breadcrumb-item"><a href="{% url 'events:manage_event_list' %}">Events</a></li>
+      <li class="breadcrumb-item active" aria-current="page">{{ mode }} event</li>
+    </ol>
+  </nav>
+
+  <div class="row g-4">
+    <div class="col-lg-8">
+      <div class="card border-0 shadow-sm">
+        <div class="card-body p-4 p-lg-5">
+          <h1 class="h2 fw-bold mb-1">{{ heading }}</h1>
+          <p class="text-muted">Fields marked * are required. The venue is stored as an embedded document and tags as an array in MongoDB.</p>
+          {% if form.non_field_errors %}
+            <div class="alert alert-danger">{% for error in form.non_field_errors %}<div>{{ error }}</div>{% endfor %}</div>
+          {% endif %}
+          <form method="post" novalidate>
+            {% csrf_token %}
+            {% for field in form %}
+              {% if field.field.widget.input_type == "checkbox" %}
+                <div class="form-check mb-3">
+                  {{ field }}
+                  <label class="form-check-label fw-semibold" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                  {% if field.help_text %}<div class="form-text">{{ field.help_text }}</div>{% endif %}
+                  {% for error in field.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+                </div>
+              {% else %}
+                <div class="mb-3">
+                  <label class="form-label fw-semibold" for="{{ field.id_for_label }}">
+                    {{ field.label }}{% if field.field.required %} <span class="text-danger" aria-hidden="true">*</span>{% endif %}
+                  </label>
+                  {{ field }}
+                  {% if field.help_text %}<div class="form-text">{{ field.help_text }}</div>{% endif %}
+                  {% for error in field.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+                </div>
+              {% endif %}
+            {% endfor %}
+            <div class="d-flex flex-wrap gap-2 mt-4">
+              <button class="btn btn-primary btn-lg" type="submit">{% if mode == "Edit" %}Save changes{% else %}Create event{% endif %}</button>
+              <a class="btn btn-outline-secondary btn-lg" href="{% url 'events:manage_event_list' %}">Cancel</a>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+    <div class="col-lg-4">
+      <div class="card border-0 bg-light">
+        <div class="card-body p-4 small text-muted">
+          <h2 class="h6 fw-bold text-dark">Publishing checklist</h2>
+          <ul class="ps-3 mb-3">
+            <li>Set a clear title and student-friendly description.</li>
+            <li>Confirm date, start time and end time.</li>
+            <li>Add the venue name, room, building and campus address.</li>
+            <li>Set a realistic capacity; waitlisting starts automatically when full.</li>
+            <li>Choose <strong>Published</strong> when students should see and register for the event.</li>
+          </ul>
+          {% if event %}
+            <div class="d-grid gap-2">
+              <a class="btn btn-sm btn-outline-primary" href="{% url 'events:manage_event_registrations' event.slug %}">View attendee list</a>
+              <a class="btn btn-sm btn-outline-secondary" href="{% url 'events:event_detail' event.slug %}">Preview public page</a>
+            </div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
